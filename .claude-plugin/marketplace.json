@@ -1,0 +1,20 @@
+{
+  "name": "harness-design",
+  "owner": {
+    "name": "Zanwei Guo",
+    "email": ""
+  },
+  "metadata": {
+    "description": "Verification harness for design-dna Phase 3 output (HTML vs Design DNA JSON)",
+    "version": "1.0.3"
+  },
+  "plugins": [
+    {
+      "name": "harness-design",
+      "description": "Verify, score, and correct generated designs against Design DNA JSON",
+      "source": "./",
+      "strict": true,
+      "skills": ["./skills/harness-design"]
+    }
+  ]
+}
