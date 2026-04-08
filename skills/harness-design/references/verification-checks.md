@@ -1,6 +1,6 @@
 # Verification Checks
 
-Complete checklist for Pass 1 (Mechanical Checks). Each check is binary: extract expected value from DNA, find it in HTML output, compare.
+Complete checklist for all verification passes. Pass 0 uses Resource Checks, Pass 1 uses Mechanical Checks (Color through Accessibility), and Pass 2 uses Visual Alignment Checks.
 
 ## Color Checks
 
@@ -130,12 +130,81 @@ Complete checklist for Pass 1 (Mechanical Checks). Each check is binary: extract
 | A6 | Cleanup | Present | Animation loops / event listeners have cleanup/destroy path |
 | A7 | Fallback strategy | `visual_effects.overview.fallback_strategy` | Fallback code matches DNA specification |
 
+---
+
+## Resource Checks (Pass 0)
+
+Verified by comparing `network.json`, `canvas-info.json`, and `console.log` between reference and generated pages. Data collected via `fetch-rendered-dom.mjs` (preferred) or browser MCP tools (fallback).
+
+| # | Check | Data Source | Pass Criteria |
+|---|---|---|---|
+| R1 | Fonts loaded | `network.json` font requests | All font requests return 200. Font families in requests match reference page fonts. |
+| R2 | CSS loaded | `network.json` stylesheet requests | All CSS files load successfully. Framework CSS (Tailwind/Bootstrap) matches reference. |
+| R3 | JS libraries match | `network.json` script requests + `scan-bundle.sh` | Same frameworks detected (Three.js/GSAP/PixiJS/etc). Versions within 1 major of reference. |
+| R4 | Images loaded | `network.json` image requests | No image 404s. Key images (hero, background) present. |
+| R5 | WebGL context created | `canvas-info.json` → context field | If reference has WebGL context, generated must also have one. Context type matches (webgl/webgl2). |
+| R6 | No console errors | `console.log` error entries | Zero `console.error` entries that don't also appear on reference page. Known 3rd-party noise excluded. |
+| R7 | Engine type matches | `canvas-info.json` → `dataEngine` | Same rendering engine: both "three.js", both "Babylon", both null (raw WebGL), etc. |
+| R8 | Engine version compatible | `canvas-info.json` → `dataEngine` version | Version within 1 major release of reference (e.g., Three.js r168 vs r170 = OK; r150 vs r170 = DRIFT). |
+| R9 | CDN consistency | `network.json` → request URLs | Same resource type uses consistent CDN (not mixing cdnjs + unpkg + jsdelivr for same library). |
+| R10 | No CORS/mixed content | `console.log` + `network.json` blocked requests | No resources blocked by CORS policy. No mixed content warnings (HTTP resources on HTTPS page). |
+
+### Resource Check Scoring
+
+Each check is binary: PASS (10 pts) or FAIL (0 pts). Checks not applicable (e.g., R5 when neither page has canvas) count as PASS.
+
+```
+resource_integrity_score = (passed_checks / applicable_checks) × 100
+```
+
+---
+
+## Visual Alignment Checks (Pass 2)
+
+Verified by section-by-section screenshot comparison between generated and reference pages. Screenshots taken at matching scroll positions with standardized viewport (1440×900).
+
+| # | Check | Screenshot Comparison | Pass Criteria |
+|---|---|---|---|
+| VA1 | Hero/header alignment | `gen-section-0.png` vs `ref-section-0.png` | Header bar position, hero layout, primary heading placement, and CTA position match. Background treatment (color/image/gradient) is consistent. |
+| VA2 | Navigation alignment | Top of both full-page screenshots | Nav structure (logo position, menu items, CTA button) matches. Fixed/sticky behavior consistent. |
+| VA3 | Main content alignment | `gen-section-1..N.png` vs `ref-section-1..N.png` | Content sections appear in same order. Grid layout, card arrangements, and text blocks are in similar positions. Column count matches. |
+| VA4 | Footer alignment | Bottom sections of both pages | Footer structure, link groups, and overall layout match. |
+| VA5 | Color consistency | All section pairs | Dominant colors in each section match. Overall page temperature (warm/cool) is consistent. Background colors and gradients are similar. |
+| VA6 | Animation presence match | Frame sequences from Pass 4 | If reference page has visible animation in a region, generated page also shows animation there. If reference has no animation, generated doesn't add unexpected animation. |
+| VA7 | Animation rhythm similarity | Frame sequence comparison | Frame-to-frame changes show similar motion intensity, direction, and visual character. Particle density comparable. Color shifts comparable. |
+| VA8 | Responsive alignment | Screenshots at 768×1024 and 375×812 viewports (optional) | Layout adapts similarly at tablet and mobile breakpoints. Same elements stack/hide/reflow. |
+
+### Visual Alignment Scoring
+
+Each section comparison is scored on a scale:
+- **Aligned (100)**: Near-identical. Minor pixel differences only.
+- **Close (75)**: Same structure, minor spacing/color differences. Recognizably the same design.
+- **Drifted (50)**: Same general approach but noticeable differences in components or layout.
+- **Diverged (25)**: Major visual elements missing or wrong. Barely recognizable.
+- **Misaligned (0)**: No visual resemblance.
+
+```
+visual_alignment_score = average(all_section_scores)
+  adjusted by animation_alignment if applicable (see rubric.md)
+```
+
+---
+
 ## How to Report
 
-For each check, record one of:
-- `✅ PASS` — value matches DNA
-- `⚠️ DRIFT` — value exists but differs (note: expected vs. found)
+For Mechanical Checks (C, T, S, L, SH, E, CP, M, FX, TS, A series), record one of:
+- `✅ PASS` — value matches DNA and reference
+- `⚠️ DRIFT` — value exists but differs (note: expected vs. found vs. reference)
 - `❌ MISS` — value not found in output at all
 - `➖ N/A` — DNA field is empty/null or not applicable to this output
+
+For Resource Checks (R series), record:
+- `✅ PASS` — resource loaded correctly, matches reference
+- `❌ FAIL` — resource missing, failed, or mismatched
+- `➖ N/A` — check not applicable (neither page uses this resource type)
+
+For Visual Alignment Checks (VA series), record:
+- Score (0–100) with brief description of differences observed
+- Reference the specific screenshot filenames as evidence
 
 Count totals per category for the scoring rubric in [rubric.md](rubric.md).

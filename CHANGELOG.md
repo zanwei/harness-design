@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.0
+
+**Browser-based visual verification** — major upgrade from code-only analysis to real browser rendering evidence.
+
+### New Features
+- **Reference URL input** — verify generated pages against the original website visually.
+- **Pass 0: Resource Audit** — collect network requests, console messages, canvas-info via Playwright (`web-shader-extractor` scripts) or browser MCP tools.
+- **Pass 2: Visual Comparison** — section-by-section screenshot comparison between generated and reference pages.
+- **Pass 4: Effects Audit** — animation frame sampling (5–8 frames), scroll-trigger position verification, 3D/shader deep inspection, CPU profiling.
+- **Auxiliary skill integration** — delegates to `web-shader-extractor`, `gsap-scrolltrigger`, and `3d-web-experience` for domain-specific effect verification.
+- **New reference file** — `references/browser-verification.md` with detailed browser operation procedures.
+
+### Changed
+- Verification expanded from 3-pass to **5-pass** architecture.
+- Scoring expanded from 3 dimensions to **5 dimensions**: added `resource_integrity` (10%) and `visual_alignment` (25%).
+- Dimension weights rebalanced: `design_system` 40%→25%, `design_style` 30%→20%, `visual_effects` 30%→20%.
+- Mechanical checks now use three-way comparison: DNA JSON vs. generated (browser-rendered) vs. reference page.
+- Verification checks expanded with Resource Checks (R1–R10) and Visual Alignment Checks (VA1–VA8).
+- Harness report now includes screenshot file references as evidence.
+
 ## 1.0.3
 
 - Open-sourced on GitHub under MIT license.

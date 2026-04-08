@@ -5,13 +5,13 @@
     "email": ""
   },
   "metadata": {
-    "description": "Verification harness for design-dna Phase 3 output (HTML vs Design DNA JSON)",
-    "version": "1.0.3"
+    "description": "Browser-based verification harness for design-dna Phase 3 output (HTML vs Design DNA JSON + Reference URL)",
+    "version": "2.0.0"
   },
   "plugins": [
     {
       "name": "harness-design",
-      "description": "Verify, score, and correct generated designs against Design DNA JSON",
+      "description": "Verify, score, and correct generated designs against Design DNA JSON + reference URL with browser-based visual verification",
       "source": "./",
       "strict": true,
       "skills": ["./skills/harness-design"]
