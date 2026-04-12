@@ -13,6 +13,7 @@
 - **New reference file** — `references/browser-verification.md` with detailed browser operation procedures.
 
 ### Changed
+- Multilingual READMEs (中文 / 日本語 / 한국어 / Español / 繁體中文) aligned with English v2.0.0: prerequisites, auxiliary skills, 5-pass workflow diagram, scoring tables, and browser-verification reference link.
 - Verification expanded from 3-pass to **5-pass** architecture.
 - Scoring expanded from 3 dimensions to **5 dimensions**: added `resource_integrity` (10%) and `visual_alignment` (25%).
 - Dimension weights rebalanced: `design_system` 40%→25%, `design_style` 30%→20%, `visual_effects` 30%→20%.
